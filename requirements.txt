@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+pyjwt
+email-validator
+httpx
+pytest

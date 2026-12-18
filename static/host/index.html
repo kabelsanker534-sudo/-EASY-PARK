@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b6b63">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>EASY PARK — Host</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""><link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section id="auth" class="auth" hidden>
+  <div class="brand"><span class="mark">E</span><h1>EASY PARK HOST</h1><p>Find. Book. Park.</p></div>
+  <form id="authForm">
+    <div id="nameWrap" hidden><label for="name">Your name</label><input id="name" autocomplete="name"></div>
+    <label for="email">Email</label><input id="email" type="email" required autocomplete="email">
+    <label for="password">Password</label><input id="password" type="password" required minlength="6" autocomplete="current-password">
+    <button class="primary" id="authBtn" type="submit">Log in</button>
+    <button class="link" id="switchAuth" type="button">New host? Create an account</button>
+  </form>
+</section>
+
+<div id="main" hidden>
+  <section id="tab-requests" class="tab">
+    <header class="top"><h2>Bookings</h2>
+      <div class="sums"><div><b id="sumUp">₹0.00</b><span>coming up</span></div><div><b id="sumDone">₹0.00</b><span>earned so far</span></div></div></header>
+    <div id="requests" class="list"></div>
+  </section>
+
+  <section id="tab-spots" class="tab" hidden>
+    <header class="top row"><h2>My spots</h2><button class="primary small" id="addSpot">Add a spot</button></header>
+    <div id="spots" class="list"></div>
+  </section>
+
+  <section id="tab-me" class="tab" hidden>
+    <header class="top"><h2>Account</h2></header>
+    <div class="list"><div class="card"><strong id="meName"></strong><div class="mute" id="meEmail"></div></div>
+      <button class="ghost wide" id="logout">Log out</button></div>
+  </section>
+
+  <nav class="tabs">
+    <button data-tab="requests" class="on"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Bookings<i id="pendCount" hidden></i></button>
+    <button data-tab="spots"><svg viewBox="0 0 24 24"><path d="M5 20V8M19 20V8M5 20h14M9 20v-6h6v6M5 8l7-4 7 4"/></svg>My spots</button>
+    <button data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Account</button>
+  </nav>
+</div>
+
+<div id="scrim" hidden></div>
+<section id="sheet" class="sheet" hidden aria-modal="true" role="dialog">
+  <div class="grab"></div>
+  <h3 id="shHead">Add a spot</h3>
+  <form id="spotForm">
+    <label for="spTitle">Name drivers will see</label><input id="spTitle" required maxlength="120" placeholder="Covered garage, Main St">
+    <label for="spAddr">Address</label><input id="spAddr" required maxlength="250" autocomplete="street-address">
+    <label for="spPrice">Price per hour (₹)</label><input id="spPrice" type="number" inputmode="decimal" step="0.01" min="0.01" required>
+    <label>Choose exact location</label><input id="spSearch" placeholder="Search address or place"><button id="spSearchBtn" type="button" class="ghost wide">Search address</button>
+    <div id="hostMap" class="picker-map"></div><div class="coord-row"><label>Latitude<input id="spLat" type="number" step="any" placeholder="Latitude"></label><label>Longitude<input id="spLng" type="number" step="any" placeholder="Longitude"></label></div>
+    <label for="spType">Parking type</label><select id="spType"><option value="OPEN">Open</option><option value="COVERED">Covered</option><option value="GARAGE">Garage</option></select>
+    <label for="spSlots">Total slots</label><input id="spSlots" type="number" min="1" value="1">
+    <label for="spVehicle">Vehicle type</label><select id="spVehicle"><option>Car/Bike</option><option>Car</option><option>Bike</option></select>
+    <label for="spDesc">Notes for drivers (optional)</label><input id="spDesc" maxlength="1000" placeholder="Gate code sent after confirmation, fits SUVs">
+    <button class="primary" id="spSave" type="submit">Add spot</button>
+    <button class="link" id="shClose" type="button">Cancel</button>
+  </form>
+</section>
+
+<div id="toast" role="status"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script><script src="config.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14181d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>EASY PARK — Driver</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""><link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section id="auth" class="auth" hidden>
+  <div class="brand"><span class="mark">E</span><h1>EASY PARK</h1><p>Find. Book. Park.</p></div>
+  <form id="authForm">
+    <div id="nameWrap" hidden><label for="name">Name</label><input id="name" autocomplete="name"></div>
+    <label for="email">Email</label><input id="email" type="email" required autocomplete="email">
+    <label for="password">Password</label><input id="password" type="password" required minlength="6" autocomplete="current-password">
+    <button class="primary" id="authBtn" type="submit">Log in</button>
+    <button class="link" id="switchAuth" type="button">New here? Create an account</button>
+  </form>
+</section>
+
+<div id="main" hidden>
+  <section id="tab-find" class="tab">
+    <header class="top"><h2>EASY PARK <small>Find. Book. Park.</small></h2>
+      <input id="search" type="search" placeholder="Street, area or spot name" aria-label="Search spots"></header>
+    <div class="map-tools"><button id="locateMe" type="button">◎ Use my location</button><button id="mapMode" type="button">Map view</button></div>
+    <div id="driverMap" aria-label="Map showing available parking locations"></div>
+    <div class="map-filters"><label>Max price ₹ <input id="maxPrice" type="number" min="0" placeholder="Any"></label><label>Within km <input id="maxDistance" type="number" min="1" max="100" value="20"></label></div>
+    <div id="spots" class="list"></div>
+  </section>
+
+  <section id="tab-trips" class="tab" hidden>
+    <header class="top"><h2>My bookings</h2>
+      <div class="seg" role="tablist"><button data-f="upcoming" class="on">Upcoming</button><button data-f="past">Past</button></div></header>
+    <div id="trips" class="list"></div>
+  </section>
+
+  <section id="tab-me" class="tab" hidden>
+    <header class="top"><h2>Account</h2></header>
+    <div class="list"><div class="card"><strong id="meName"></strong><div class="mute" id="meEmail"></div></div>
+      <button class="ghost wide" id="logout">Log out</button></div>
+  </section>
+
+  <nav class="tabs">
+    <button data-tab="find" class="on"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>Find</button>
+    <button data-tab="trips"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Bookings<i id="tripDot" hidden></i></button>
+    <button data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Account</button>
+  </nav>
+</div>
+
+<div id="scrim" hidden></div>
+<section id="sheet" class="sheet" hidden aria-modal="true" role="dialog">
+  <div class="grab"></div>
+  <h3 id="shTitle"></h3>
+  <div class="mute" id="shAddr"></div>
+  <p class="mute" id="shDesc"></p>
+  <label for="shStart">Arrive</label><input id="shStart" type="datetime-local">
+  <label>Stay for</label>
+  <div class="chips" id="chips"><button type="button" data-h="1">1 h</button><button type="button" data-h="2">2 h</button><button type="button" data-h="4">4 h</button><button type="button" data-h="8">8 h</button><button type="button" data-h="24">1 day</button></div>
+  <label for="shEnd">Leave</label><input id="shEnd" type="datetime-local">
+  <div class="total"><span id="shHours" class="mute"></span><strong id="shTotal">₹0.00</strong></div>
+  <div id="routeInfo" class="mute"></div><button class="ghost wide" id="showRoute" type="button">Show route</button><button class="primary" id="shBook">Request booking</button>
+  <button class="link" id="shClose" type="button">Close</button>
+</section>
+
+<div id="toast" role="status"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script><script src="config.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

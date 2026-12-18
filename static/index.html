@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EASY PARK — Find. Book. Park.</title>
+<style>
+  :root { --bg:#f4f6f9; --card:#fff; --ink:#1c2430; --muted:#667085; --brand:#2563eb; --ok:#16a34a; --bad:#dc2626; --line:#e4e7ec; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--card); border-bottom:1px solid var(--line); padding:12px 20px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; flex:1; }
+  main { max-width:920px; margin:20px auto; padding:0 16px; display:grid; gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
+  h2 { font-size:16px; margin:0 0 12px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:8px 0 4px; }
+  input, select, textarea { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+  button { padding:8px 14px; border:0; border-radius:6px; background:var(--brand); color:#fff; font:inherit; cursor:pointer; }
+  button.ghost { background:transparent; color:var(--brand); border:1px solid var(--brand); }
+  button.ok { background:var(--ok); } button.bad { background:var(--bad); }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; } .row > * { flex:1; min-width:140px; }
+  .item { border-top:1px solid var(--line); padding:12px 0; display:flex; gap:12px; justify-content:space-between; align-items:center; flex-wrap:wrap; }
+  .item:first-of-type { border-top:0; }
+  .muted { color:var(--muted); font-size:13px; }
+  .badge { padding:2px 8px; border-radius:99px; font-size:12px; background:#eef2ff; color:var(--brand); }
+  .badge.CONFIRMED { background:#dcfce7; color:var(--ok); } .badge.CANCELLED { background:#fee2e2; color:var(--bad); } .badge.PENDING { background:#fef3c7; color:#b45309; }
+  #toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#111827; color:#fff; padding:10px 16px; border-radius:8px; display:none; max-width:90%; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🅿️ EASY PARK <small>Find. Book. Park.</small></h1>
+  <span id="who" class="muted"></span>
+  <button id="logout" class="ghost hidden">Log out</button>
+</header>
+
+<main>
+  <!-- auth -->
+  <section id="auth" class="card">
+    <h2 id="authTitle">Log in</h2>
+    <form id="authForm">
+      <div id="nameWrap" class="hidden"><label>Name</label><input id="name"></div>
+      <label>Email</label><input id="email" type="email" required>
+      <label>Password</label><input id="password" type="password" required minlength="6">
+      <div id="roleWrap" class="hidden"><label>I want to</label>
+        <select id="role"><option value="RENTER">Rent parking spots</option><option value="HOST">List my parking spots</option></select>
+      </div>
+      <p><button type="submit" id="authBtn">Log in</button>
+         <button type="button" class="ghost" id="switchAuth">Need an account? Register</button></p>
+    </form>
+  </section>
+
+  <!-- app -->
+  <div id="app" class="hidden" style="display:grid;gap:16px">
+    <section id="hostPanel" class="card hidden">
+      <h2>Add a parking spot</h2>
+      <form id="spotForm">
+        <div class="row">
+          <div><label>Title</label><input id="spotTitle" required></div>
+          <div><label>Price per hour</label><input id="spotPrice" type="number" step="0.01" min="0.01" required></div>
+        </div>
+        <label>Address</label><input id="spotAddress" required>
+        <label>Description</label><textarea id="spotDesc" rows="2"></textarea>
+        <p><button type="submit">Add spot</button></p>
+      </form>
+      <h2>My spots</h2><div id="mySpots"></div>
+    </section>
+
+    <section id="browse" class="card">
+      <h2>Available spots</h2>
+      <input id="search" placeholder="Search by title or address…">
+      <div id="spots"></div>
+    </section>
+
+    <section id="bookingsPanel" class="card">
+      <h2 id="bookingsTitle">Bookings</h2><div id="bookings"></div>
+    </section>
+
+    <section id="adminPanel" class="card hidden">
+      <h2>Users</h2><div id="users"></div>
+    </section>
+  </div>
+</main>
+<div id="toast"></div>
+
+<script>
+const API = "/api";
+let token = localStorage.getItem("token");
+let user = JSON.parse(localStorage.getItem("user") || "null");
+let registering = false;
+const $ = id => document.getElementById(id);
+
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = "none", 3500); }
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+async function call(path, method = "GET", body) {
+  const res = await fetch(API + path, {
+    method, headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (res.status === 204) return null;
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    if (res.status === 401 && token) { logout(); }
+    const d = data.detail;
+    throw new Error(Array.isArray(d) ? d.map(e => e.msg).join("; ") : (d || "Request failed"));
+  }
+  return data;
+}
+
+function fmt(iso) { return new Date(iso).toLocaleString(); }
+
+function render() {
+  const loggedIn = !!(token && user);
+  $("auth").classList.toggle("hidden", loggedIn);
+  $("app").classList.toggle("hidden", !loggedIn);
+  $("logout").classList.toggle("hidden", !loggedIn);
+  $("who").textContent = loggedIn ? `${user.name} · ${user.role}` : "";
+  if (!loggedIn) return;
+  $("hostPanel").classList.toggle("hidden", user.role !== "HOST");
+  $("adminPanel").classList.toggle("hidden", user.role !== "ADMIN");
+  $("browse").classList.toggle("hidden", user.role === "HOST");
+  refresh();
+}
+
+async function refresh() {
+  try {
+    if (user.role !== "HOST") await loadSpots();
+    if (user.role === "HOST") await loadMySpots();
+    await loadBookings();
+    if (user.role === "ADMIN") await loadUsers();
+  } catch (e) { toast(e.message); }
+}
+
+async function loadSpots() {
+  const q = $("search").value.trim();
+  const spots = await call("/spots" + (q ? "?q=" + encodeURIComponent(q) : ""));
+  $("spots").innerHTML = spots.length ? spots.map(s => `
+    <div class="item"><div><strong>${esc(s.title)}</strong> · $${s.price_per_hour.toFixed(2)}/hr<div class="muted">${esc(s.address)} — host ${esc(s.host_name)}</div><div class="muted">${esc(s.description)}</div></div>
+    ${user.role === "RENTER" ? `<div><div class="row"><input type="datetime-local" id="st${s.id}"><input type="datetime-local" id="en${s.id}"></div><p style="margin:6px 0 0"><button onclick="book(${s.id})">Book</button></p></div>` : ""}
+    </div>`).join("") : '<p class="muted">No spots found.</p>';
+}
+
+async function loadMySpots() {
+  const spots = await call("/spots/mine");
+  $("mySpots").innerHTML = spots.length ? spots.map(s => `
+    <div class="item"><div><strong>${esc(s.title)}</strong> · $${s.price_per_hour.toFixed(2)}/hr ${s.active ? "" : '<span class="badge CANCELLED">hidden</span>'}<div class="muted">${esc(s.address)}</div></div>
+    <div><button class="ghost" onclick="toggleSpot(${s.id}, ${!s.active})">${s.active ? "Hide" : "Show"}</button> <button class="bad" onclick="delSpot(${s.id})">Delete</button></div></div>`).join("") : '<p class="muted">You have no spots yet.</p>';
+}
+
+async function loadBookings() {
+  const path = user.role === "RENTER" ? "/bookings/mine" : user.role === "HOST" ? "/bookings/host" : "/admin/bookings";
+  $("bookingsTitle").textContent = user.role === "RENTER" ? "My bookings" : user.role === "HOST" ? "Bookings on my spots" : "All bookings";
+  const list = await call(path);
+  $("bookings").innerHTML = list.length ? list.map(b => {
+    const canConfirm = (user.role === "HOST" || user.role === "ADMIN") && b.status === "PENDING";
+    const canCancel = b.status !== "CANCELLED";
+    return `<div class="item"><div><strong>${esc(b.spot_title)}</strong> <span class="badge ${b.status}">${b.status}</span>
+      <div class="muted">${fmt(b.start_time)} → ${fmt(b.end_time)} · $${b.total_price.toFixed(2)} · renter ${esc(b.renter_name)}</div></div>
+      <div>${canConfirm ? `<button class="ok" onclick="setStatus(${b.id},'CONFIRMED')">Confirm</button> ` : ""}${canCancel ? `<button class="bad" onclick="setStatus(${b.id},'CANCELLED')">Cancel</button>` : ""}</div></div>`;
+  }).join("") : '<p class="muted">No bookings yet.</p>';
+}
+
+async function loadUsers() {
+  const users = await call("/admin/users");
+  $("users").innerHTML = users.map(u => `<div class="item"><div><strong>${esc(u.name)}</strong> <span class="badge">${u.role}</span><div class="muted">${esc(u.email)}</div></div></div>`).join("");
+}
+
+async function book(spotId) {
+  const s = $("st" + spotId).value, e = $("en" + spotId).value;
+  if (!s || !e) return toast("Pick a start and end time");
+  try {
+    await call("/bookings", "POST", { spot_id: spotId, start_time: new Date(s).toISOString(), end_time: new Date(e).toISOString() });
+    toast("Booking requested — waiting for host confirmation"); refresh();
+  } catch (err) { toast(err.message); }
+}
+async function setStatus(id, status) { try { await call(`/bookings/${id}/status`, "PATCH", { status }); refresh(); } catch (e) { toast(e.message); } }
+async function toggleSpot(id, active) { try { await call("/spots/" + id, "PUT", { active }); refresh(); } catch (e) { toast(e.message); } }
+async function delSpot(id) { if (!confirm("Delete this spot?")) return; try { await call("/spots/" + id, "DELETE"); refresh(); } catch (e) { toast(e.message); } }
+
+function logout() { token = null; user = null; localStorage.removeItem("token"); localStorage.removeItem("user"); render(); }
+
+$("logout").onclick = logout;
+$("search").oninput = () => { clearTimeout($("search").t); $("search").t = setTimeout(() => loadSpots().catch(e => toast(e.message)), 250); };
+$("switchAuth").onclick = () => {
+  registering = !registering;
+  $("authTitle").textContent = $("authBtn").textContent = registering ? "Register" : "Log in";
+  $("switchAuth").textContent = registering ? "Have an account? Log in" : "Need an account? Register";
+  $("nameWrap").classList.toggle("hidden", !registering); $("roleWrap").classList.toggle("hidden", !registering);
+};
+$("authForm").onsubmit = async ev => {
+  ev.preventDefault();
+  try {
+    const body = { email: $("email").value, password: $("password").value };
+    if (registering) { body.name = $("name").value; body.role = $("role").value; }
+    const data = await call(registering ? "/auth/register" : "/auth/login", "POST", body);
+    token = data.token; user = data.user;
+    localStorage.setItem("token", token); localStorage.setItem("user", JSON.stringify(user));
+    render();
+  } catch (e) { toast(e.message); }
+};
+$("spotForm").onsubmit = async ev => {
+  ev.preventDefault();
+  try {
+    await call("/spots", "POST", { title: $("spotTitle").value, address: $("spotAddress").value, description: $("spotDesc").value, price_per_hour: parseFloat($("spotPrice").value) });
+    ev.target.reset(); toast("Spot added"); refresh();
+  } catch (e) { toast(e.message); }
+};
+render();
+</script>
+</body>
+</html>
