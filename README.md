@@ -1,56 +1,250 @@
-# EASY PARK — Find. Book. Park.
+# 🚗 EASY PARK – Find. Book. Park.
 
-A mobile-responsive parking marketplace built with FastAPI, SQLite, HTML/CSS/JavaScript, Leaflet and OpenStreetMap.
+### GPS-Enabled Smart Parking Marketplace
 
-## Run on Windows
+EASY PARK is a smart parking marketplace designed to connect drivers looking for parking spaces with parking owners offering available spaces for rent.
+
+The platform provides interactive maps, GPS-based parking discovery, location search, distance calculation and parking booking management through a responsive web application.
+
+---
+
+## 🌟 Project Overview
+
+Finding available parking in busy cities is time-consuming.
+
+EASY PARK aims to simplify this process by providing a location-based parking discovery and booking platform.
+
+Drivers can discover parking spaces, view their locations on an interactive map and book available spaces.
+
+Parking owners can register their parking locations, manage listings and handle booking requests.
+
+---
+
+## ✨ Key Features
+
+### 🚘 Driver Module
+- Interactive parking discovery map.
+- GPS-based current location detection.
+- Search parking by address or location.
+- View nearby parking spaces.
+- Distance-based parking discovery.
+- Parking price and availability information.
+- Map and list views.
+- Route visualization.
+- External Google Maps navigation.
+
+### 🏢 Parking Owner Module
+- Register parking spaces.
+- Select locations using an interactive map.
+- Draggable map markers.
+- Automatic latitude and longitude detection.
+- Address search and reverse geocoding.
+- Manage parking prices.
+- Manage parking slots.
+- Accept or reject booking requests.
+- Update and manage parking listings.
+
+### 🗺️ Mapping and Navigation
+- Interactive maps using Leaflet.js.
+- OpenStreetMap integration.
+- Browser GPS functionality.
+- Nominatim address search.
+- OSRM route calculation.
+- Haversine distance calculation.
+- Route distance and estimated travel time.
+
+### 🔐 Backend
+- FastAPI REST API.
+- SQLite database.
+- User authentication.
+- Owner-based listing permissions.
+- Parking management APIs.
+- Booking management.
+- Database migration support.
+
+---
+
+## 🛠️ Technology Stack
+
+| Component | Technology |
+|---|---|
+| Backend | Python |
+| API Framework | FastAPI |
+| Database | SQLite |
+| Frontend | HTML, CSS, JavaScript |
+| Interactive Maps | Leaflet.js |
+| Map Data | OpenStreetMap |
+| GPS | Browser Geolocation API |
+| Address Search | Nominatim |
+| Routing | OSRM |
+| Distance Calculation | Haversine Formula |
+| Testing | Pytest |
+| Version Control | Git and GitHub |
+
+---
+
+## 🏗️ System Architecture
+
+```text
+             EASY PARK
+                 |
+       ---------------------
+       |                   |
+   DRIVER MODULE       OWNER MODULE
+       |                   |
+       ---------------------
+                 |
+          FRONTEND LAYER
+       HTML / CSS / JavaScript
+                 |
+          LEAFLET MAP ENGINE
+                 |
+       ---------------------
+       |         |         |
+      GPS      OSM       OSRM
+       |         |         |
+       ---------------------
+                 |
+           FASTAPI BACKEND
+                 |
+          SQLITE DATABASE
+                 |
+       Authentication
+       Parking Management
+       Booking Management
+```
+
+---
+
+## 📍 Mapping Technology
+
+EASY PARK uses open-source mapping technologies instead of requiring paid Google Maps APIs.
+
+- Leaflet.js renders interactive maps.
+- OpenStreetMap provides geographical map data.
+- Nominatim provides address search and reverse geocoding.
+- OSRM calculates road routes.
+- Browser Geolocation API detects the driver's current location.
+
+**Note:** Route calculations provide estimates and do not include live traffic or full turn-by-turn navigation.
+
+---
+
+## ⚙️ Installation and Setup
+
+### Prerequisites
+
+- Python 3.11 or later.
+- Git.
+- Visual Studio Code.
+- Internet connection.
+
+### Step 1: Clone Repository
+
+```bash
+git clone https://github.com/kabelsanker534-sudo/-EASY-PARK.git
+```
+
+### Step 2: Open Project
+
+```bash
+cd -EASY-PARK
+```
+
+### Step 3: Create Virtual Environment
+
+```bash
+py -m venv .venv
+```
+
+### Step 4: Activate Environment
+
+Windows PowerShell:
 
 ```powershell
-cd parking-app
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
+.venv\Scripts\activate
+```
+
+### Step 5: Install Dependencies
+
+```bash
 pip install -r requirements.txt
+```
+
+### Step 6: Start Application
+
+```bash
 python server.py
 ```
 
-Open:
-- EASY PARK landing/admin portal: http://localhost:5000/
-- Driver app: http://localhost:5000/driver/
-- Parking owner app: http://localhost:5000/host/
-- Interactive API docs: http://localhost:5000/docs
-- Health: http://localhost:5000/api/health
+---
 
-## Default administrator
+## 🌐 Application URLs
 
-On a fresh database only, the app creates `admin@parkingapp.com` / `admin123`. Change these before deployment with `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Set a persistent random `JWT_SECRET` in production. Existing databases/users/bookings are preserved.
+| Module | URL |
+|---|---|
+| Homepage | http://localhost:5000/ |
+| Driver Dashboard | http://localhost:5000/driver/ |
+| Owner Dashboard | http://localhost:5000/host/ |
+| API Documentation | http://localhost:5000/docs |
+| Backend Health | http://localhost:5000/api/health |
 
-## Maps and external services
+---
 
-- Leaflet 1.9.4 renders the interactive map.
-- OpenStreetMap provides map tiles (visible attribution is included).
-- Browser Geolocation API obtains the driver's position only after browser permission.
-- Nominatim provides owner address search and reverse geocoding. Use a descriptive User-Agent through a backend proxy for production, cache results, and obey its usage policy/rate limits; the browser integration is intended for low-volume demonstration use.
-- OSRM public demo routing draws a road route and estimates distance/time. It is not live traffic or turn-by-turn navigation. The app also opens Google Maps directions as an optional external navigation handoff.
-- No Google Maps API key or paid map API is required.
+## 🔌 Important API Endpoints
 
-Public OSM/Nominatim/OSRM endpoints are shared community services and are not an SLA-backed production dependency. For commercial scale, configure self-hosted or contracted providers.
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/parking/map` | Retrieve parking locations |
+| GET | `/api/parking/nearby` | Find nearby parking |
+| GET | `/api/parking/{id}` | Retrieve parking details |
+| POST | `/api/spots` | Create parking listing |
+| PUT | `/api/spots/{id}` | Update parking listing |
 
-## Geospatial API
+Additional authentication and booking endpoints are available in the API documentation.
 
-- `GET /api/parking/map?q=...` returns active listings with coordinates.
-- `GET /api/parking/nearby?latitude=11.01&longitude=76.95&radius_km=10` returns nearby coordinate-enabled listings sorted by Haversine distance.
-- Existing `/api/spots`, `/api/spots/{id}`, `/api/spots/mine`, `POST /api/spots`, `PUT /api/spots/{id}` and booking routes remain available. Spot create/update supports `latitude`, `longitude`, `parking_type`, `total_slots`, `available_slots`, and `vehicle_type`.
+---
 
-## Database migration
+## 🧪 Testing
 
-Startup performs additive SQLite migrations for latitude, longitude, parking type, slot counts and vehicle type. Existing rows are retained; legacy spots remain visible in list search but do not appear as map markers until an owner edits them and selects coordinates.
+Run the automated test suite:
 
-## Tests
-
-```powershell
+```bash
 python -m pytest -q
 ```
 
-## Notes
+The project includes tests for authentication, parking management, booking functionality and geospatial operations.
 
-Bookings retain the original PENDING → CONFIRMED/CANCELLED workflow and overlap protection. Listing ownership checks remain enforced. Route estimates are approximate; availability counts are listing metadata and are not yet a per-time-slot inventory engine.
+---
+
+## 🔮 Future Enhancements
+
+- Real-time parking availability.
+- Advanced parking recommendations.
+- Online payment integration.
+- Live traffic integration.
+- Mobile application.
+- AI-powered parking prediction.
+- Advanced navigation features.
+
+---
+
+## 🎯 Project Vision
+
+To make parking easier, faster and smarter through location-based technology.
+
+**EASY PARK – Find. Book. Park.**
+
+---
+
+## 👨‍💻 Developer
+
+Developed as a smart parking marketplace project.
+
+GitHub: https://github.com/kabelsanker534-sudo
+
+---
+
+## 📄 License
+
+This project is available for educational and development purposes.
